@@ -1,0 +1,21 @@
+{
+  "name": "@code-cells/control-plane",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx alchemy.run.ts --local",
+    "deploy": "tsx alchemy.run.ts",
+    "destroy": "tsx alchemy.run.ts --destroy",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "alchemy": "latest"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "latest",
+    "@types/node": "latest",
+    "tsx": "latest",
+    "typescript": "latest"
+  }
+}

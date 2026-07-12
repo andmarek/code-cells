@@ -30,3 +30,37 @@ web submit
 ```
 
 Docker and Pi integration should come after this lifecycle works end to end.
+
+## Alchemy app
+
+This directory is a standalone Alchemy app for the Cloudflare control plane.
+
+### Resources
+
+- Worker: public API entry point.
+- Durable Object: one `CellRunCoordinator` instance per cell run.
+- Queue: async cell-run dispatch.
+- D1: structured cell-run metadata.
+- R2: future logs and artifacts storage.
+
+### Commands
+
+```sh
+npm install
+npm run typecheck
+npm run dev
+npm run deploy
+```
+
+`npm run dev` runs `alchemy.run.ts --local` and uses local Cloudflare simulators where supported. `npm run deploy` provisions the Cloudflare resources from `alchemy.run.ts`.
+
+### Initial API skeleton
+
+```http
+GET  /health
+POST /api/cells
+GET  /api/cells/:id
+GET  /api/cells/:id/events
+```
+
+`POST /api/cells` accepts the architecture document's initial `CreateCellRequest` shape and creates a queued run record in the Durable Object and D1, then sends a small queue message for later runner dispatch.

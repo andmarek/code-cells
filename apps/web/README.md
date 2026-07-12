@@ -45,3 +45,23 @@ Start simple and product-focused:
 - Cell run page with status, event log, and final result.
 - Polling instead of SSE/WebSockets until the lifecycle works.
 - Responsive layout from the beginning, even if the visual design is minimal.
+
+## Local development
+
+This directory is a standalone Vite app.
+
+```sh
+npm install
+npm run dev
+npm run typecheck
+npm run lint
+npm run build
+```
+
+By default, the Vite dev server proxies `/api` and `/health` requests to `http://localhost:8787`, which is the usual local Cloudflare Worker port. Set `VITE_CONTROL_PLANE_URL` when the control-plane dev server is running elsewhere:
+
+```sh
+VITE_CONTROL_PLANE_URL=http://localhost:3000 npm run dev
+```
+
+For deployed or separately hosted APIs, set `VITE_API_BASE_URL` so browser requests go directly to that origin instead of the current web origin.
