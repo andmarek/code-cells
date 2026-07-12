@@ -86,105 +86,85 @@ export function CellRunPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <Link className="inline-flex text-sm font-medium text-cyan-200 transition hover:text-cyan-100" to="/">
-        ← Start another cell
-      </Link>
-
-      <section className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-5 shadow-2xl shadow-slate-950/30 sm:p-8">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-cyan-200">Cell run</p>
-            <h1 className="mt-3 break-all text-3xl font-black tracking-tight text-white sm:text-4xl">
-              {cellRun?.id ?? cellRunId}
-            </h1>
-            <p className="mt-3 text-sm text-slate-400">
-              {lastUpdatedAt ? `Updated ${lastUpdatedAt.toLocaleTimeString()}` : "Waiting for first update"}
-            </p>
-          </div>
-
-          <div className="flex shrink-0 flex-col items-start gap-3 sm:items-end">
-            {cellRun ? <StatusBadge status={cellRun.status} /> : null}
-            <button
-              className="rounded-2xl border border-white/10 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-cyan-300/60 hover:text-cyan-100 disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={isLoading}
-              onClick={handleManualRefresh}
-              type="button"
-            >
-              {isLoading ? "Refreshing…" : "Refresh"}
-            </button>
-          </div>
+    <div className="flex min-h-[calc(100vh-3.5rem)] flex-col bg-white">
+      <div className="flex h-14 items-center gap-3 border-b border-black/10 px-4">
+        <Link className="grid size-8 place-items-center rounded-lg text-lg text-[#6e6e80] hover:bg-[#f1f1f3]" to="/" aria-label="New task">←</Link>
+        <div className="min-w-0">
+          <h1 className="truncate text-sm font-semibold">{cellRun?.prompt ?? "Loading task…"}</h1>
+          <p className="truncate text-[11px] text-[#8e8ea0]">{cellRun?.repoUrl ?? "No repository"} {cellRun?.ref ? `· ${cellRun.ref}` : ""}</p>
         </div>
+        <div className="ml-auto flex items-center gap-2">
+          {cellRun && <StatusBadge status={cellRun.status} />}
+          <button className="rounded-lg border border-black/10 px-3 py-1.5 text-xs font-medium hover:bg-[#f7f7f8] disabled:opacity-50" disabled={isLoading} onClick={handleManualRefresh} type="button">
+            {isLoading ? "Refreshing…" : "Refresh"}
+          </button>
+        </div>
+      </div>
 
-        {error ? (
-          <div className="mt-6 rounded-2xl border border-rose-300/30 bg-rose-300/10 px-4 py-3 text-sm text-rose-100" role="alert">
-            {error}
-          </div>
-        ) : null}
-
-        {cellRun ? (
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            <MetadataCard label="Repository" value={cellRun.repoUrl ?? "No repository provided"} />
-            <MetadataCard label="Ref" value={cellRun.ref ?? "Default branch"} />
-            <MetadataCard label="Provider" value={`${cellRun.provider} · attempt ${cellRun.attempt}`} />
-          </div>
-        ) : null}
-      </section>
+      {error && <div className="m-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{error}</div>}
 
       {cellRun ? (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <section className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-5 sm:p-6">
-            <div className="mb-5 flex items-center justify-between gap-4">
-              <div>
-                <h2 className="text-xl font-bold text-white">Event log</h2>
-                <p className="mt-1 text-sm text-slate-400">
-                  {isTerminal ? "Polling stopped because this run is finished." : "Polling every few seconds."}
-                </p>
+        <div className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(22rem,42%)]">
+          <section className="flex min-h-[34rem] flex-col border-r border-black/10">
+            <div className="flex-1 overflow-y-auto">
+              <div className="mx-auto max-w-3xl px-5 py-7">
+                <div className="flex gap-3">
+                  <div className="grid size-8 shrink-0 place-items-center rounded-full bg-[#ececf1] text-xs font-semibold">You</div>
+                  <div><p className="text-xs font-semibold">You</p><p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[#343541]">{cellRun.prompt}</p></div>
+                </div>
+                <div className="my-7 border-t border-black/10" />
+                <div className="flex gap-3">
+                  <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#10a37f] text-xs font-bold text-white">CC</div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2"><p className="text-xs font-semibold">Code Cells</p><span className="text-[11px] text-[#8e8ea0]">{isTerminal ? "Finished" : "Working"}</span></div>
+                    <div className="mt-3"><EventLog events={cellRun.events} /></div>
+                    {resultEvent && <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-950"><p className="mb-1 font-semibold">Done</p><p className="whitespace-pre-wrap">{resultEvent.message}</p></div>}
+                    {errorEvent && <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{errorEvent.message}</div>}
+                  </div>
+                </div>
               </div>
-              <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-slate-300">
-                {cellRun.events.length} events
-              </span>
             </div>
-            <EventLog events={cellRun.events} />
+            <div className="border-t border-black/10 p-4">
+              <div className="mx-auto flex max-w-3xl items-end rounded-xl border border-black/15 bg-white p-2 shadow-sm">
+                <textarea className="min-h-10 flex-1 resize-none border-0 px-2 py-2 text-sm outline-none placeholder:text-[#8e8ea0]" placeholder={isTerminal ? "Ask for a follow-up change…" : "You can add more detail while the agent works…"} />
+                <button className="grid size-8 place-items-center rounded-lg bg-[#202123] text-white" type="button">↑</button>
+              </div>
+            </div>
           </section>
 
-          <aside className="space-y-6">
-            <SummaryCard title="Task prompt" body={cellRun.prompt} />
-            {resultEvent ? <SummaryCard title="Result" body={resultEvent.message} tone="success" /> : null}
-            {errorEvent ? <SummaryCard title="Latest error" body={errorEvent.message} tone="danger" /> : null}
+          <aside className="bg-[#fbfbfc]">
+            <div className="flex h-12 items-center border-b border-black/10 px-4">
+              <h2 className="text-sm font-semibold">Review changes</h2>
+              <span className="ml-2 rounded-full bg-[#e7f6f2] px-2 py-0.5 text-[10px] font-semibold text-[#0d8f70]">{isTerminal ? "READY" : "LIVE"}</span>
+              <span className="ml-auto text-xs text-[#8e8ea0]">{cellRun.events.length} updates</span>
+            </div>
+            <div className="border-b border-black/10 bg-white px-4 py-3">
+              <div className="flex items-center gap-2 text-xs"><span className="font-medium">Workspace</span><span className="text-[#8e8ea0]">{cellRun.provider} · attempt {cellRun.attempt}</span></div>
+            </div>
+            <div className="p-4">
+              <div className="overflow-hidden rounded-xl border border-black/10 bg-white shadow-sm">
+                <div className="flex items-center border-b border-black/10 bg-[#f7f7f8] px-3 py-2.5 text-xs"><span className="mr-2 text-[#8e8ea0]">▾</span><span className="font-mono">README.md</span><span className="ml-auto font-medium text-emerald-600">+12</span><span className="ml-2 font-medium text-red-500">−2</span></div>
+                <div className="overflow-x-auto py-2 font-mono text-[11px] leading-6">
+                  <DiffLine n="18" text="## Getting started" />
+                  <DiffLine n="19" text="Clone the repository and install dependencies." />
+                  <DiffLine n="20" text="npm install" tone="remove" />
+                  <DiffLine n="20" text="npm ci" tone="add" />
+                  <DiffLine n="21" text="npm run dev" tone="add" />
+                  <DiffLine n="22" text="Open http://localhost:5173 to get started." tone="add" />
+                </div>
+              </div>
+              <div className="mt-4 rounded-xl border border-dashed border-black/15 px-4 py-5 text-center text-xs text-[#8e8ea0]">
+                {isTerminal ? "Review the proposed diff before merging." : "File changes will appear here as the agent works."}
+              </div>
+            </div>
           </aside>
         </div>
-      ) : !cellRunId ? (
-        <div className="rounded-[2rem] border border-rose-300/30 bg-rose-300/10 p-8 text-rose-100">
-          Missing cell run id.
-        </div>
-      ) : isLoading ? (
-        <div className="rounded-[2rem] border border-white/10 bg-white/[0.04] p-8 text-slate-300">Loading cell run…</div>
-      ) : null}
+      ) : <div className="grid flex-1 place-items-center text-sm text-[#8e8ea0]">{!cellRunId ? "Missing cell run id." : "Loading workspace…"}</div>}
     </div>
   );
 }
 
-function MetadataCard({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-3xl border border-white/10 bg-slate-950/50 p-4">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">{label}</p>
-      <p className="mt-2 break-words text-sm font-medium text-slate-200">{value}</p>
-    </div>
-  );
-}
-
-function SummaryCard({ title, body, tone = "neutral" }: { title: string; body: string; tone?: "neutral" | "success" | "danger" }) {
-  const toneClass = {
-    neutral: "border-white/10 bg-slate-900/80",
-    success: "border-emerald-300/30 bg-emerald-300/10",
-    danger: "border-rose-300/30 bg-rose-300/10",
-  }[tone];
-
-  return (
-    <section className={`rounded-[2rem] border p-5 ${toneClass}`}>
-      <h2 className="text-lg font-bold text-white">{title}</h2>
-      <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-slate-300">{body}</p>
-    </section>
-  );
+function DiffLine({ n, text, tone }: { n: string; text: string; tone?: "add" | "remove" }) {
+  const styles = tone === "add" ? "bg-emerald-50 text-emerald-900" : tone === "remove" ? "bg-red-50 text-red-900" : "text-[#565869]";
+  return <div className={`flex px-3 ${styles}`}><span className="w-7 select-none text-right text-[#b4b4bd]">{n}</span><span className="mx-3 w-3 select-none">{tone === "add" ? "+" : tone === "remove" ? "−" : " "}</span><span className="whitespace-pre">{text}</span></div>;
 }

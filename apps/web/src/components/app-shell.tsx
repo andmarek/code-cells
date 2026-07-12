@@ -1,31 +1,41 @@
 import type { PropsWithChildren } from "react";
-import { Link } from "react-router";
+import { Link, NavLink } from "react-router";
 
 export function AppShell({ children }: PropsWithChildren) {
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100">
-      <div className="absolute inset-x-0 top-0 -z-10 h-80 bg-[radial-gradient(circle_at_top_left,_rgba(34,211,238,0.18),_transparent_35%),radial-gradient(circle_at_top_right,_rgba(59,130,246,0.18),_transparent_30%)]" />
-      <header className="border-b border-white/10 bg-slate-950/75 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-          <Link to="/" className="group flex items-center gap-3" aria-label="Code Cells home">
-            <span className="grid size-10 place-items-center rounded-2xl bg-cyan-400 font-black text-slate-950 shadow-lg shadow-cyan-400/20 transition group-hover:scale-105">
-              CC
-            </span>
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cyan-200">Code Cells</p>
-              <p className="text-xs text-slate-400">Disposable agent workspaces</p>
-            </div>
-          </Link>
-          <a
-            href="https://pi.dev/"
-            className="hidden rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-slate-300 transition hover:border-cyan-300/60 hover:text-cyan-100 sm:inline-flex"
-          >
-            Powered by Pi
-          </a>
+    <div className="min-h-screen bg-[#f7f7f8] text-[#202123]">
+      <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center border-b border-black/10 bg-white px-4">
+        <Link to="/" className="flex items-center gap-2.5" aria-label="Code Cells home">
+          <span className="grid size-8 place-items-center rounded-lg bg-[#202123] text-xs font-bold text-white">CC</span>
+          <span className="font-semibold tracking-tight">Code Cells</span>
+          <span className="rounded-md bg-[#ececf1] px-2 py-0.5 text-[11px] font-medium text-[#6e6e80]">Preview</span>
+        </Link>
+        <div className="ml-auto flex items-center gap-2 text-sm">
+          <span className="hidden text-[#8e8ea0] sm:block">Disposable workspace</span>
+          <button className="grid size-8 place-items-center rounded-full border border-black/10 bg-white text-xs font-semibold" type="button" aria-label="Account">
+            A
+          </button>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">{children}</main>
+      <aside className="fixed inset-y-14 left-0 z-20 hidden w-60 flex-col border-r border-black/10 bg-[#f1f1f3] p-3 md:flex">
+        <NavLink to="/" className="flex items-center gap-3 rounded-lg bg-white px-3 py-2.5 text-sm font-medium shadow-sm ring-1 ring-black/5">
+          <span className="text-lg leading-none">＋</span> New task
+        </NavLink>
+        <p className="mt-6 px-2 text-[11px] font-semibold uppercase tracking-wider text-[#8e8ea0]">Recent</p>
+        <div className="mt-2 space-y-1">
+          <div className="rounded-lg px-3 py-2 text-sm text-[#565869]">Improve onboarding docs</div>
+          <div className="rounded-lg px-3 py-2 text-sm text-[#565869]">Fix mobile navigation</div>
+          <div className="rounded-lg px-3 py-2 text-sm text-[#565869]">Review API error states</div>
+        </div>
+        <div className="mt-auto border-t border-black/10 pt-3">
+          <a href="https://pi.dev/" className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-[#6e6e80] hover:bg-white/70">
+            <span className="size-2 rounded-full bg-[#10a37f]" /> Powered by Pi
+          </a>
+        </div>
+      </aside>
+
+      <main className="min-h-screen pt-14 md:pl-60">{children}</main>
     </div>
   );
 }
