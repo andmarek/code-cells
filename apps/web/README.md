@@ -65,3 +65,13 @@ VITE_CONTROL_PLANE_URL=http://localhost:3000 npm run dev
 ```
 
 For deployed or separately hosted APIs, set `VITE_API_BASE_URL` so browser requests go directly to that origin instead of the current web origin.
+
+## Mock model runs
+
+The UI can exercise the complete run lifecycle without a control plane, runner, or model API. Start it with:
+
+```sh
+VITE_MOCK_API=true npm run dev
+```
+
+Mock runs are kept in browser local storage, so their run pages survive reloads. They progress from queued to provisioning to running and finish after about six seconds. Runs succeed by default; include `[mock:failure]` or `[mock:timeout]` anywhere in the task prompt to test those terminal states.
